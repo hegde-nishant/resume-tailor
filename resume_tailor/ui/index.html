@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Resume Tailor</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<aside id="sidebar">
+  <div class="brand">Resume Tailor</div>
+  <button id="btn-new" class="primary wide">+ New application</button>
+  <div class="hist-title">History</div>
+  <ul id="history"></ul>
+  <div class="side-foot">
+    <button id="btn-settings" class="link">Settings</button>
+    <button id="btn-folder" class="link">Open data folder</button>
+  </div>
+</aside>
+
+<main>
+  <!-- New application -->
+  <section id="view-new" class="view">
+    <h1>New application</h1>
+    <p class="muted">Each application is a fresh session: nothing from previous jobs is used.</p>
+    <div id="key-warning" class="banner warn hidden"><span id="key-warning-text"></span> <button class="link" data-goto="settings">Open Settings</button></div>
+
+    <label class="field">
+      <span>Job description <em>(paste the full text)</em></span>
+      <textarea id="jd" rows="14" placeholder="Paste the job description here…"></textarea>
+    </label>
+    <div class="row">
+      <label class="field grow"><span>Company <em>(auto-detected if blank)</em></span><input id="company" type="text"></label>
+      <label class="field grow"><span>Role <em>(auto-detected if blank)</em></span><input id="role" type="text"></label>
+    </div>
+    <label class="field"><span>Job link <em>(optional, for your records)</em></span><input id="url" type="text" placeholder="https://…"></label>
+
+    <div class="field">
+      <span>Resume PDF</span>
+      <div class="row center">
+        <button id="btn-pick">Choose PDF…</button>
+        <span id="resume-name" class="muted">No file chosen</span>
+      </div>
+    </div>
+
+    <div class="row center">
+      <button id="btn-tailor" class="primary big">Tailor resume</button>
+      <span id="progress" class="muted"></span>
+    </div>
+    <div id="new-error" class="banner error hidden"></div>
+  </section>
+
+  <!-- Session -->
+  <section id="view-session" class="view hidden">
+    <div class="session-head">
+      <div class="row">
+        <label class="field grow"><span>Company</span><input id="s-company" type="text"></label>
+        <label class="field grow"><span>Role</span><input id="s-role" type="text"></label>
+      </div>
+      <div class="muted small" id="s-meta"></div>
+      <div class="row wrap actions">
+        <button id="s-open-pdf" class="primary">Open PDF</button>
+        <button id="s-open-docx">Open DOCX</button>
+        <button id="s-save-pdf">Save PDF as…</button>
+        <button id="s-save-docx">Save DOCX as…</button>
+        <button id="s-reveal">Show in Finder</button>
+        <button id="s-delete" class="danger">Delete session</button>
+      </div>
+      <div id="s-banner" class="banner hidden"></div>
+    </div>
+
+    <div class="split">
+      <div class="preview-col">
+        <img id="s-preview" alt="Resume preview">
+      </div>
+      <div class="changes-col">
+        <div class="changes-head">
+          <h2>Changes</h2>
+          <button id="s-reexport" class="primary" disabled>Re-export with my edits</button>
+        </div>
+        <div class="legend small muted">
+          <span class="badge rephrased">Rephrased</span> wording aligned to the JD (fact-checked) ·
+          <span class="badge added">New point</span> added from your resume's evidence, replacing a weaker bullet ·
+          <span class="badge reverted">Reverted</span> fact-check found an unsupported claim, original kept ·
+          <span class="badge dropped">Dropped</span> removed to fit one page
+        </div>
+        <div id="s-changes"></div>
+        <h3>Skills order</h3>
+        <div id="s-skills" class="small"></div>
+        <details>
+          <summary>Job description snapshot</summary>
+          <pre id="s-jd"></pre>
+        </details>
+        <details>
+          <summary>JD keywords used for highlighting</summary>
+          <div id="s-keywords" class="small"></div>
+        </details>
+      </div>
+    </div>
+
+    <div class="emails-card">
+      <h2>Emails</h2>
+      <p class="muted small">Drafts written from this resume and JD. Edit them freely; changes are saved automatically.</p>
+      <div class="row">
+        <label class="field" style="flex:0 0 220px"><span>Recipient first name <em>(optional)</em></span><input id="e-recipient" type="text" placeholder="e.g. Jordan"></label>
+        <label class="field grow"><span>Anything else to mention <em>(optional, only these facts get added)</em></span><input id="e-notes" type="text" placeholder="e.g. happy to travel to client sites; referred by Priya on the CV team"></label>
+      </div>
+      <div class="email-grid">
+        <div class="email-box" data-kind="initial">
+          <div class="email-head">
+            <h3>Post-application email</h3>
+            <button class="primary e-gen">Generate</button>
+          </div>
+          <div class="muted small e-when">Send a few days after applying.</div>
+          <div class="e-body hidden">
+            <input type="text" class="e-subject" placeholder="Subject">
+            <textarea class="e-text" rows="16"></textarea>
+            <div class="banner warn e-warn hidden"></div>
+            <div class="row"><button class="e-copy-subj">Copy subject</button><button class="e-copy">Copy email</button><span class="muted small e-status"></span></div>
+          </div>
+        </div>
+        <div class="email-box" data-kind="followup">
+          <div class="email-head">
+            <h3>Follow-up email</h3>
+            <button class="primary e-gen">Generate</button>
+          </div>
+          <div class="muted small e-when">Send about a week later if there's no reply, in the same thread.</div>
+          <div class="e-body hidden">
+            <input type="text" class="e-subject" placeholder="Subject">
+            <textarea class="e-text" rows="12"></textarea>
+            <div class="banner warn e-warn hidden"></div>
+            <div class="row"><button class="e-copy-subj">Copy subject</button><button class="e-copy">Copy email</button><span class="muted small e-status"></span></div>
+          </div>
+        </div>
+      </div>
+      <div id="e-error" class="banner error hidden"></div>
+    </div>
+  </section>
+
+  <!-- Settings -->
+  <section id="view-settings" class="view hidden">
+    <h1>Settings</h1>
+    <div class="field">
+      <span>How should the app reach Claude?</span>
+      <label class="radio"><input type="radio" name="engine" value="subscription"> <b>My Claude subscription</b> (Pro/Max, via Claude Code — no extra cost, counts toward your plan's usage limits)</label>
+      <div class="muted small indent" id="cli-status"></div>
+      <label class="radio"><input type="radio" name="engine" value="api"> <b>Anthropic API key</b> (billed per use at console.anthropic.com)</label>
+    </div>
+    <div id="api-key-box" class="field indent">
+      <span>Anthropic API key <em id="key-status"></em></span>
+      <div class="row">
+        <input id="api-key" type="password" class="grow" placeholder="sk-ant-…">
+        <button id="btn-save-key" class="primary">Test &amp; save</button>
+        <button id="btn-clear-key">Remove</button>
+      </div>
+      <span class="muted small" style="font-weight:400">Stored in your macOS Keychain.</span>
+    </div>
+    <div class="row center">
+      <button id="btn-test-engine">Test connection</button>
+      <span class="muted small">Model: <code id="model-name"></code></span>
+    </div>
+    <div id="settings-msg" class="banner hidden"></div>
+    <p class="muted small">Sessions and exported files are stored in <code id="data-dir"></code></p>
+  </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
